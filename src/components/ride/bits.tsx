@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
 import { cn } from '../../lib/utils'
+import { scoreColor } from '../../lib/scoreColor'
 import type { Reason } from '../../lib/score'
 
 export function ScoreRing({ score, size = 64, muted = false }: { score: number; size?: number; muted?: boolean }) {
   const stroke = size > 56 ? 6 : 4
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
-  const color = muted ? '#5b5a55' : score >= 75 ? 'var(--color-primary)' : score >= 55 ? '#e6b450' : '#8c8a83'
+  const color = muted ? '#5b5a55' : scoreColor(score)
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={`Score ${score} out of 100`}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--color-border)" strokeWidth={stroke} fill="none" />
         <circle
           cx={size / 2}
           cy={size / 2}

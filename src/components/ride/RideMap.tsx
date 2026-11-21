@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl, { type GeoJSONSource, type Map as MLMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { boundsOf } from '../../lib/geo'
-import { accentColor } from '../../lib/palette'
+import { accentColor, currentMode, type Mode } from '../../lib/palette'
 import type { LngLat } from '../../lib/types'
 
-const STYLES = ['https://tiles.openfreemap.org/styles/dark', 'https://tiles.openfreemap.org/styles/positron']
+const DARK_STYLE = 'https://tiles.openfreemap.org/styles/dark'
+const LIGHT_STYLE = 'https://tiles.openfreemap.org/styles/positron'
 
 export interface MapLine {
   id: string
@@ -59,15 +60,18 @@ export default function RideMap({ lines = [], pins = [], focus, onLineClick, onP
   const markers = useRef<maplibregl.Marker[]>([])
   const [loaded, setLoaded] = useState(false)
   const [paletteTick, setPaletteTick] = useState(0)
+  const [mode, setMode] = useState<Mode>(currentMode)
   const handlers = useRef({ onLineClick, onPinClick, onMapClick, onPinMove, onPinRemove })
   handlers.current = { onLineClick, onPinClick, onMapClick, onPinMove, onPinRemove }
 
   useEffect(() => {
     if (!el.current) return
+    setLoaded(false)
+    const styles = mode === 'light' ? [LIGHT_STYLE, DARK_STYLE] : [DARK_STYLE, LIGHT_STYLE]
     let styleIndex = 0
     const m = new maplibregl.Map({
       container: el.current,
-      style: STYLES[0],
+      style: styles[0],
       center: [-97.6, 31.2],
       zoom: 5.4,
       attributionControl: { compact: true },
@@ -75,9 +79,9 @@ export default function RideMap({ lines = [], pins = [], focus, onLineClick, onP
     })
     map.current = m
     m.on('error', () => {
-      if (!m.isStyleLoaded() && styleIndex < STYLES.length - 1) {
+      if (!m.isStyleLoaded() && styleIndex < styles.length - 1) {
         styleIndex++
-        m.setStyle(STYLES[styleIndex])
+        m.setStyle(styles[styleIndex])
       }
     })
     m.on('load', () => {
@@ -116,11 +120,12 @@ export default function RideMap({ lines = [], pins = [], focus, onLineClick, onP
       m.remove()
       map.current = null
     }
-  }, [interactive])
+  }, [interactive, mode])
 
   useEffect(() => {
     const onPalette = () => {
       setPaletteTick((n) => n + 1)
+      setMode(currentMode())
       const m = map.current
       if (m && m.getLayer('routes-line')) m.setPaintProperty('routes-line', 'line-color', ['case', ['==', ['get', 'active'], 1], accentColor(), '#c9b79c'])
     }

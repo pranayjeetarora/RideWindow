@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Check, MapPin, RotateCcw, Sparkles } from 'lucide-react'
+import { Check, MapPin, Moon, RotateCcw, Sparkles, Sun } from 'lucide-react'
 import { Button } from '@/components/ui'
-import { ACCENTS, DEFAULT_PALETTE, PRESETS, SURFACES, isHex, loadPalette, setPalette, type Palette, type SurfaceId } from '../lib/palette'
+import { ACCENTS, DEFAULT_PALETTE, PRESETS, SURFACES, isHex, loadPalette, setPalette, type Mode, type Palette, type SurfaceId } from '../lib/palette'
 import { cn } from '../lib/utils'
 
-const same = (a: Palette, b: Palette) => a.accent.toLowerCase() === b.accent.toLowerCase() && a.surface === b.surface
+const same = (a: Pick<Palette, 'accent' | 'surface'>, b: Pick<Palette, 'accent' | 'surface'>) => a.accent.toLowerCase() === b.accent.toLowerCase() && a.surface === b.surface
 
 export function usePalette() {
   const [palette, setState] = useState<Palette>(() => loadPalette())
@@ -20,11 +20,44 @@ export function usePalette() {
   return [palette, update] as const
 }
 
+const MODES: Array<{ id: Mode; label: string; icon: typeof Sun }> = [
+  { id: 'light', label: 'Light', icon: Sun },
+  { id: 'dark', label: 'Dark', icon: Moon },
+]
+
+export function ModeBar({ compact = false }: { compact?: boolean }) {
+  const [palette, update] = usePalette()
+  return (
+    <div role="group" aria-label="Light or dark mode" className={cn('inline-grid grid-cols-2 rounded-full border border-border bg-background/60 p-0.5', compact ? 'w-full' : 'w-56')}>
+      {MODES.map((m) => {
+        const on = palette.mode === m.id
+        return (
+          <button
+            key={m.id}
+            type="button"
+            aria-pressed={on}
+            onClick={(e) => {
+              e.stopPropagation()
+              update({ ...palette, mode: m.id })
+            }}
+            className={cn('inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors', compact ? 'py-1' : 'py-1.5', on ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
+          >
+            <m.icon className="size-3.5" aria-hidden />
+            {m.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function PaletteDots() {
   const [palette, update] = usePalette()
   return (
     <div className="px-2 py-1.5" role="group" aria-label="Color palette">
-      <p className="rw-eyebrow mb-1.5 text-muted-foreground">Palette</p>
+      <p className="rw-eyebrow mb-1.5 text-muted-foreground">Mode</p>
+      <ModeBar compact />
+      <p className="rw-eyebrow mb-1.5 mt-2.5 text-muted-foreground">Palette</p>
       <div className="flex flex-wrap gap-1.5">
         {PRESETS.map((p) => {
           const on = same(palette, p.palette)
@@ -37,7 +70,7 @@ export function PaletteDots() {
               aria-pressed={on}
               onClick={(e) => {
                 e.stopPropagation()
-                update(p.palette)
+                update({ ...p.palette, mode: palette.mode })
               }}
               className={cn('size-6 rounded-full border-2 transition-transform hover:scale-110', on ? 'border-foreground' : 'border-transparent')}
               style={{ background: `linear-gradient(135deg, ${p.palette.accent} 50%, ${SURFACES[p.palette.surface].card} 50%)` }}
@@ -67,6 +100,11 @@ export default function AppearanceSettings() {
         </Button>
       </div>
 
+      <h3 className="rw-eyebrow mt-6 text-muted-foreground">Mode</h3>
+      <div className="mt-2">
+        <ModeBar />
+      </div>
+
       <h3 className="rw-eyebrow mt-6 text-muted-foreground">Presets</h3>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {PRESETS.map((p) => {
@@ -77,12 +115,12 @@ export default function AppearanceSettings() {
               key={p.id}
               type="button"
               aria-pressed={on}
-              onClick={() => update(p.palette)}
+              onClick={() => update({ ...p.palette, mode: palette.mode })}
               className={cn('rw-lift relative overflow-hidden rounded-xl border p-3 text-left', on ? 'border-primary' : 'border-border hover:border-primary/40')}
               style={{ background: `linear-gradient(160deg, ${s.card}, ${s.background})` }}
             >
               <span className="block h-1.5 w-12 rounded-full" style={{ background: p.palette.accent }} />
-              <span className="mt-2 block text-sm font-semibold text-foreground">{p.label}</span>
+              <span className="mt-2 block text-sm font-semibold" style={{ color: '#ecebe7' }}>{p.label}</span>
               <span className="mt-1 flex gap-1">
                 {[p.palette.accent, s.accent, s.card, s.background].map((c) => (
                   <span key={c} className="size-3.5 rounded-full border border-white/15" style={{ background: c }} />

@@ -25,6 +25,9 @@
   --color-shell: #0b0c0e;
   --color-shell-panel: #14161a;
   --rw-glow: 255, 138, 31;
+  --rw-glow-a: 0.6;
+  --rw-dot: rgba(255, 255, 255, 0.035);
+  --rw-shade: rgba(0, 0, 0, 0.35);
 }
 
 .rw-display {
@@ -46,7 +49,7 @@
     radial-gradient(1100px 520px at 8% -12%, rgba(var(--rw-glow), 0.2), transparent 62%),
     radial-gradient(800px 420px at 108% 4%, rgba(var(--rw-glow), 0.1), transparent 60%),
     radial-gradient(700px 500px at 50% 120%, rgba(var(--rw-glow), 0.07), transparent 60%),
-    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    radial-gradient(var(--rw-dot) 1px, transparent 1px);
   background-size: auto, auto, auto, 24px 24px;
   background-attachment: fixed, fixed, fixed, scroll;
 }
@@ -64,7 +67,10 @@
 
 .rw-lift:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 34px -14px rgba(var(--rw-glow), 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(var(--rw-glow), calc(var(--rw-glow-a) * 0.55)),
+    0 0 32px -4px rgba(var(--rw-glow), var(--rw-glow-a)),
+    0 14px 30px -14px var(--rw-shade);
 }
 
 .bg-card {
@@ -74,14 +80,16 @@
 a.bg-primary,
 button.bg-primary {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%);
-  box-shadow: 0 8px 22px -10px rgba(var(--rw-glow), 0.8);
+  box-shadow: 0 8px 22px -8px rgba(var(--rw-glow), var(--rw-glow-a));
   transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
 }
 
 a.bg-primary:hover,
 button.bg-primary:hover {
   filter: brightness(1.07);
-  box-shadow: 0 10px 28px -8px rgba(var(--rw-glow), 0.95);
+  box-shadow:
+    0 0 24px -2px rgba(var(--rw-glow), var(--rw-glow-a)),
+    0 10px 26px -8px rgba(var(--rw-glow), var(--rw-glow-a));
 }
 
 ::selection {
@@ -121,4 +129,47 @@ button.bg-primary:hover {
 
 .maplibregl-ctrl-attrib a {
   color: #c9c7c0 !important;
+}
+
+[data-mode="light"] .text-rose-300 {
+  color: #be123c;
+}
+
+[data-mode="light"] .text-emerald-300 {
+  color: #047857;
+}
+
+[data-mode="light"] .text-amber-100,
+[data-mode="light"] .text-amber-200,
+[data-mode="light"] .text-amber-300 {
+  color: #b45309;
+}
+
+[data-mode="light"] .text-sky-400 {
+  color: #0369a1;
+}
+
+[data-mode="light"] .bg-black/20,
+[data-mode="light"] .bg-black/30 {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+[data-mode="light"] .bg-white/5,
+[data-mode="light"] .bg-white/10,
+[data-mode="light"] .bg-white/15 {
+  background-color: rgba(0, 0, 0, 0.07);
+}
+
+[data-mode="light"] .border-white/15,
+[data-mode="light"] .border-white/20 {
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+[data-mode="light"] .maplibregl-ctrl-attrib {
+  background: rgba(255, 255, 255, 0.75) !important;
+  color: #4b4a45 !important;
+}
+
+[data-mode="light"] .maplibregl-ctrl-attrib a {
+  color: #2d2c28 !important;
 }
