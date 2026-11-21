@@ -2,6 +2,7 @@ import type { CollectionSchema } from 'deepspace/schema'
 import { usersSchema } from './schemas/users-schema'
 import { settingsSchema } from './schemas/admin-schema'
 import {
+  bikesSchema,
   blurbsSchema,
   conditionsSchema,
   garageSchema,
@@ -15,6 +16,7 @@ export const schemas: CollectionSchema[] = [
   usersSchema,
   settingsSchema,
   garageSchema,
+  bikesSchema,
   routesSchema,
   routeShapesSchema,
   conditionsSchema,

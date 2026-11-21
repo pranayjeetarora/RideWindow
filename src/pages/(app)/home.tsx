@@ -170,7 +170,7 @@ export default function RideNowPage() {
               active={activeSlug === top.slug}
               onSelect={() => setSelected(top.slug)}
               explain={
-                <PickExplain key={top.slug} slug={top.slug} category={category} origin={s.origin} budgetMin={s.budgetMin} leaveAt={leaveAt} signedIn={s.isSignedIn} auto />
+                <PickExplain key={top.slug} slug={top.slug} origin={s.origin} budgetMin={s.budgetMin} leaveAt={leaveAt} signedIn={s.isSignedIn} auto />
               }
             />
             </>

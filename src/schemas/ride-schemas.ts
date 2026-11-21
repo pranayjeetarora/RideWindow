@@ -24,6 +24,21 @@ export const garageSchema: CollectionSchema = {
   },
 }
 
+export const bikesSchema: CollectionSchema = {
+  name: 'bikes',
+  columns: [
+    { name: 'bikeId', storage: 'text', interpretation: 'plain', required: true, maxLength: 80 },
+    { name: 'label', storage: 'text', interpretation: 'plain', maxLength: 80 },
+    { name: 'category', storage: 'text', interpretation: { kind: 'select', options: [...CATEGORIES] } },
+  ],
+  permissions: {
+    '*': none,
+    viewer: none,
+    member: { read: 'own', create: true, update: 'own', delete: 'own' },
+    admin: full,
+  },
+}
+
 export const routesSchema: CollectionSchema = {
   name: 'routes',
   uniqueOn: ['slug'],

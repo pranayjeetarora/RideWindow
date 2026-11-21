@@ -145,7 +145,7 @@ export default function RouteDetailPage() {
               <Stat label="Sunset" value={clock(sun.sunset)} />
             </div>
             <ReasonChips reasons={result.reasons} />
-            <PickExplain slug={route.slug} category={category} origin={s.origin} budgetMin={s.budgetMin} leaveAt={leaveAt} signedIn={s.isSignedIn} />
+            <PickExplain slug={route.slug} origin={s.origin} budgetMin={s.budgetMin} leaveAt={leaveAt} signedIn={s.isSignedIn} />
             <div className="flex items-start gap-2 rounded-xl border border-amber-400/20 bg-amber-500/[0.06] p-3 text-sm text-amber-100">
               <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden />
               <span>{route.heads}</span>

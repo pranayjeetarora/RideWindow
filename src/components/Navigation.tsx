@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AuthOverlay, useAuthProfileReady, signOut } from 'deepspace'
 import { Bike, ChevronDown, LogOut, User } from 'lucide-react'
 import { APP_NAME } from '../constants'
+import Logo from './Logo'
 import type { Role } from '../constants'
 import { nav } from '../nav'
 import { cn } from '../lib/utils'
@@ -59,9 +60,7 @@ export default function Navigation() {
       <nav data-testid="app-navigation" className="border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-12 max-w-7xl items-center gap-4 px-4">
           <Link to="/home" className="flex items-center gap-2">
-            <span className="relative flex size-6 items-center justify-center rounded-full bg-primary shadow-[0_0_16px_rgba(255,138,31,0.6)]">
-              <span className="size-2 rounded-full bg-background" />
-            </span>
+            <Logo className="size-8" />
             <span className="rw-display text-base text-foreground">{APP_NAME}</span>
           </Link>
 

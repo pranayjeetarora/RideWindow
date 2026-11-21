@@ -2,7 +2,7 @@ import { buildCronContext, createDeepSpaceAI } from 'deepspace/worker'
 import type { ActionHandler, ActionTools } from 'deepspace/worker'
 import { generateText } from 'ai'
 import type { Env } from '../../worker'
-import { CATEGORY_INFO, isCategory } from '../data/bikes'
+import { CATEGORY_INFO, findBike, isCategory } from '../data/bikes'
 import { toConditions, toRoute } from '../lib/records'
 import { scoreRoute, weatherLabel } from '../lib/score'
 import { clock, formatDuration, hourBucket } from '../lib/time'
@@ -51,11 +51,15 @@ export const actions: Record<string, ActionHandler<Env>> = {
 
   explainPick: async ({ params, tools, env }) => {
     const slug = typeof params.slug === 'string' ? params.slug.slice(0, 80) : ''
-    const category = params.category
+    const bikeId = typeof params.bikeId === 'string' ? params.bikeId.slice(0, 80) : ''
+    const known = findBike(bikeId)
+    const category = known?.category ?? params.category
+    const bikeName = known ? `${known.make} ${known.model}` : typeof params.bikeLabel === 'string' ? params.bikeLabel.slice(0, 80) : ''
     const lat = num(params.originLat, 24, 38)
     const lng = num(params.originLng, -108, -92)
     const budgetMin = num(params.budgetMin, 30, 720)
     const leaveMs = Date.parse(String(params.leaveAt ?? ''))
+    if (!bikeName) return { success: false, error: 'Pick your bike first.' }
     if (!slug || !isCategory(category) || lat == null || lng == null || budgetMin == null || !Number.isFinite(leaveMs)) {
       return { success: false, error: 'Missing or invalid ride details.' }
     }
@@ -67,7 +71,7 @@ export const actions: Record<string, ActionHandler<Env>> = {
     const conditions = condRow ? toConditions(condRow.data) : null
     const result = scoreRoute({ route, conditions, category, origin: { lat, lng }, leaveAt, budgetMin })
 
-    const key = [slug, category, hourBucket(leaveAt), lat.toFixed(1), lng.toFixed(1), budgetMin, conditions?.fetchedAt.slice(0, 13) ?? 'nowx'].join('|')
+    const key = [slug, bikeId || bikeName, category, hourBucket(leaveAt), lat.toFixed(1), lng.toFixed(1), budgetMin, conditions?.fetchedAt.slice(0, 13) ?? 'nowx'].join('|')
     const cached = await firstRow(tools, 'blurbs', { key })
     if (cached?.data.text) return { success: true, data: { text: String(cached.data.text), cached: true } }
 
@@ -75,7 +79,7 @@ export const actions: Record<string, ActionHandler<Env>> = {
     const facts = [
       `Route: ${route.name} (${route.region}). ${route.summary}`,
       `Heads up: ${route.heads}`,
-      `Rider's bike type: ${CATEGORY_INFO[category].label}.`,
+      `Rider's bike: ${bikeName}, a ${CATEGORY_INFO[category].label.toLowerCase()} bike.`,
       `Time available: ${formatDuration(budgetMin)}. This route needs ${formatDuration(result.totalMin)} including ${formatDuration(result.approachMin)} each way to get there.`,
       `Riding window: ${clock(result.rideStart)} to ${clock(result.rideEnd)}.`,
       `Expected traffic: ${Math.round(result.traffic * 100)}% of peak. ${TRAFFIC_LABEL[route.traffic]}.`,
@@ -90,9 +94,9 @@ export const actions: Record<string, ActionHandler<Env>> = {
       const out = await generateText({
         model: ai('claude-haiku-5-5'),
         system:
-          'You are a riding buddy who knows Texas roads. In two short sentences (under 45 words total), tell the rider whether this is a good ride right now and why. Use only the facts given. Mention timing, traffic or weather only if it matters. No emojis, no exclamation marks, no lists.',
+          'You are a riding buddy who knows Texas roads and motorcycles. In two or three short sentences (under 75 words total), first say what this specific bike is good at, using general knowledge of the model, then say how well it fits this route right now. Use only the facts given about the route, the weather and the timing, and mention traffic or weather only if it matters. No emojis, no exclamation marks, no lists.',
         prompt: facts,
-        maxOutputTokens: 160,
+        maxOutputTokens: 260,
       })
       text = out.text.trim()
     } catch (err) {
