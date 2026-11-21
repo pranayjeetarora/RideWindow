@@ -124,3 +124,17 @@ describe('rankRoutes', () => {
     expect(ranked.slice(firstMiss).every((r) => !r.fits)).toBe(true)
   })
 })
+
+describe('seed route data', () => {
+  it('has unique slugs and usable waypoints for every route', () => {
+    const slugs = SEED_ROUTES.map((r) => r.slug)
+    expect(new Set(slugs).size).toBe(slugs.length)
+    expect(SEED_ROUTES.every((r) => r.waypoints.length >= 2 && r.rideMin > 0 && r.distanceMi > 0)).toBe(true)
+  })
+
+  it('includes several DFW area routes that avoid highways', () => {
+    const quiet = SEED_ROUTES.filter((r) => ['decatur-forestburg-loop', 'fm51-weatherford-decatur', 'fm916-rio-vista-grandview'].includes(r.slug))
+    expect(quiet).toHaveLength(3)
+    expect(quiet.every((r) => !r.declared?.length)).toBe(true)
+  })
+})
