@@ -193,8 +193,8 @@ export function scoreRoute(input: ScoreInput): RouteScore {
 
   const trust = route.quality == null ? 1 : 0.55 + 0.45 * Math.min(1, route.quality / 70)
   if (route.quality != null) {
-    if (route.quality < 50) reasons.push({ tone: 'warn', text: `Rider route, AI review rated it ${route.quality}/100` })
-    else if (route.quality >= 75) reasons.push({ tone: 'good', text: `Rider route, AI review rated it ${route.quality}/100` })
+    if (route.quality < 50) reasons.push({ tone: 'warn', text: `AI review rated it ${route.quality}/100` })
+    else if (route.quality >= 75) reasons.push({ tone: 'good', text: `AI review rated it ${route.quality}/100` })
   }
   const score = Math.round(Math.max(0, Math.min(100, (fit + trafficPts + weatherPts + lightPts) * hazard * trust)))
   return {

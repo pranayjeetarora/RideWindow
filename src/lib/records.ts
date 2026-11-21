@@ -80,5 +80,7 @@ export function routeToRecord(route: RouteData): Record<string, unknown> {
     surface: route.surface,
     traffic: route.traffic,
     shapeReady: 0,
+    ...(route.declared?.length ? { declared: route.declared.join(',') } : {}),
+    ...(route.quality != null ? { quality: route.quality, review: route.review ?? '' } : {}),
   }
 }

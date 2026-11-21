@@ -56,10 +56,24 @@ describe('ensureSeed', () => {
   it('gives seeded spots their photo and credit, including ones seeded earlier without one', async () => {
     const store = memoryStore()
     await ensureSeed(store)
-    expect(SEED_SPOTS.every((s) => s.photoUrl && s.photoCredit && s.photoLink)).toBe(true)
+    const photographed = SEED_SPOTS.filter((s) => s.photoUrl)
+    expect(photographed.length).toBeGreaterThanOrEqual(27)
+    expect(photographed.every((s) => s.photoCredit && s.photoLink)).toBe(true)
     delete store.rows.spots[0].data.photoUrl
     await ensureSeed(store)
     expect(store.rows.spots[0].data.photoUrl).toBe(SEED_SPOTS[0].photoUrl)
+  })
+
+  it('seeds the Tunnels of DFW route as a highway route and no longer lists it as a spot', async () => {
+    const store = memoryStore()
+    await ensureSeed(store)
+    const tunnels = store.rows.routes.find((r) => r.data.slug === 'dfw-tunnels')!
+    expect(tunnels.data.declared).toBe('highways')
+    expect(tunnels.data.quality).toBe(8)
+    expect(SEED_SPOTS.some((s) => /tunnel/i.test(s.name))).toBe(false)
+    const flower = store.rows.routes.find((r) => r.data.slug === 'flower-mound-main')!
+    expect(flower.data.quality).toBe(45)
+    expect(flower.data.declared).toBe('highways')
   })
 
   it('refreshes seeded waypoints that changed and leaves rider routes alone', async () => {

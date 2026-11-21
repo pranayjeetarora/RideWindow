@@ -95,7 +95,7 @@ export default function RouteDetailPage() {
             <p className="mt-1 text-xs text-muted-foreground">
               {routeUses(route).length ? `Uses ${routeUses(route).join(', ')}` : route.roadsChecked ? 'No highways, toll roads or ferries' : 'Road check pending'}
             </p>
-            {route.source === 'user' && (
+            {route.quality != null && (
               <div className="mt-2 flex items-start gap-2 rounded-lg border border-border bg-card p-2.5 text-xs text-muted-foreground">
                 <Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
                 <span>

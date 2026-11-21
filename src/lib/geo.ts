@@ -52,6 +52,11 @@ export function googleMapsUrl(from: { lat: number; lng: number } | null, waypoin
   return `https://www.google.com/maps/dir/?${params.toString()}`
 }
 
+export function directionsToUrl(lat: number, lng: number): string {
+  const params = new URLSearchParams({ api: '1', travelmode: 'driving', destination: `${lat.toFixed(5)},${lng.toFixed(5)}` })
+  return `https://www.google.com/maps/dir/?${params.toString()}`
+}
+
 export function boundsOf(points: LngLat[]): [LngLat, LngLat] {
   let minLng = Infinity
   let minLat = Infinity

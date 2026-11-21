@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { decodePolyline6 } from './avoidRoute'
-import { googleMapsUrl } from './geo'
+import { directionsToUrl, googleMapsUrl } from './geo'
 
 describe('decodePolyline6', () => {
   it('decodes a known precision 6 line', () => {
@@ -17,5 +17,14 @@ describe('googleMapsUrl avoid', () => {
   it('adds avoid only when asked', () => {
     expect(googleMapsUrl(null, wp)).not.toContain('avoid')
     expect(decodeURIComponent(googleMapsUrl(null, wp, ['highways', 'tolls']))).toContain('avoid=highways|tolls')
+  })
+})
+
+describe('directionsToUrl', () => {
+  it('sets only the destination so Google starts from the rider current location', () => {
+    const url = new URL(directionsToUrl(32.90916, -96.93261))
+    expect(url.searchParams.get('destination')).toBe('32.90916,-96.93261')
+    expect(url.searchParams.has('origin')).toBe(false)
+    expect(url.searchParams.has('waypoints')).toBe(false)
   })
 })

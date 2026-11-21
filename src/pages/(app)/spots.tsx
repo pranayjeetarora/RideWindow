@@ -5,7 +5,7 @@ import { Camera, Compass, LocateFixed, Navigation2, Plus, Sunset, Trash2 } from 
 import { Button } from '@/components/ui'
 import { SEED_SPOTS } from '../../data/seed'
 import { callAction } from '../../lib/actions'
-import { compassLabel, googleMapsUrl, milesBetween } from '../../lib/geo'
+import { compassLabel, directionsToUrl, milesBetween } from '../../lib/geo'
 import { rankSpots, resolveTime, SPOT_SORTS, TIME_PRESETS, type SpotSort } from '../../lib/spotRank'
 import { lightAt, spotVerdict, sunDay } from '../../lib/sun'
 import { clock, hhmm } from '../../lib/time'
@@ -290,7 +290,7 @@ function SpotCard({
         )}
         <div className="mt-2 flex items-center gap-3">
           <a
-            href={googleMapsUrl(null, [[sp.lng, sp.lat], [sp.lng, sp.lat]])}
+            href={directionsToUrl(sp.lat, sp.lng)}
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}
