@@ -96,14 +96,17 @@ export const actions: Record<string, ActionHandler<Env>> = {
         system:
           'You are a riding buddy who knows Texas roads and motorcycles. In two or three short sentences (under 75 words total), first say what this specific bike is good at, using general knowledge of the model, then say how well it fits this route right now. Use only the facts given about the route, the weather and the timing, and mention traffic or weather only if it matters. No emojis, no exclamation marks, no lists.',
         prompt: facts,
-        maxOutputTokens: 260,
+        maxOutputTokens: 1500,
+        providerOptions: { anthropic: { thinking: { type: 'disabled' } } },
       })
       text = out.text.trim()
+      console.info(`[explainPick] finish=${out.finishReason} outputTokens=${out.usage?.outputTokens ?? '?'} chars=${text.length}`)
     } catch (err) {
       console.warn('explainPick ai failed', String(err))
       return { success: false, error: 'The AI explanation is unavailable right now.' }
     }
-    if (text) await tools.create('blurbs', { key, text })
+    if (!text) return { success: false, error: 'The AI sent back an empty answer. Try again in a moment.' }
+    await tools.create('blurbs', { key, text })
     return { success: true, data: { text, cached: false } }
   },
 }

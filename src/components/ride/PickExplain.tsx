@@ -51,10 +51,10 @@ export default function PickExplain({ slug, origin, budgetMin, leaveAt, signedIn
       leaveAt: leaveAt.toISOString(),
     })
     setLoading(false)
-    if (res.ok) {
+    if (res.ok && res.data.text?.trim()) {
       cache.set(key, res.data.text)
       setText(res.data.text)
-    } else setError(res.error)
+    } else setError(res.ok ? 'The AI sent back an empty answer. Try again.' : res.error)
   }
 
   useEffect(() => {
