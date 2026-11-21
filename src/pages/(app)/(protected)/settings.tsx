@@ -1,33 +1,31 @@
-/**
- * Example gated page. Reached at /settings — no auth logic lives here
- * because (protected)/_layout.tsx already wraps the subtree in <AuthGate>.
- */
-
 import { signOut, useUser } from 'deepspace'
 import { Button } from '@/components/ui'
+import AppearanceSettings from '../../../components/AppearanceSettings'
 
 export default function SettingsPage() {
   const { user } = useUser()
 
   return (
-    // No background on page wrappers — pages render into whatever the app's
-    // (app)/_layout provides (a plain background, or a raised panel), so they
-    // stay transparent and inherit it.
-    <div className="min-h-full text-foreground">
-      <div className="mx-auto max-w-2xl px-6 py-20">
-        <h1 className="mb-12 text-4xl font-bold tracking-tight">Settings</h1>
+    <div className="rw-grain min-h-full text-foreground">
+      <div className="mx-auto max-w-2xl space-y-6 px-4 pb-16 pt-6">
+        <header>
+          <p className="rw-eyebrow text-primary">Settings</p>
+          <h1 className="rw-display rw-title mt-1 text-3xl sm:text-4xl">Make it yours</h1>
+        </header>
 
-        <section className="rounded-lg border border-border bg-card p-6">
+        <AppearanceSettings />
+
+        <section className="rounded-2xl border border-border bg-card p-6">
           <h2 className="mb-4 text-lg font-semibold">Your account</h2>
 
           <dl className="space-y-3 text-sm">
             <div>
               <dt className="text-muted-foreground">Name</dt>
-              <dd className="text-foreground">{user?.name ?? '—'}</dd>
+              <dd className="text-foreground">{user?.name ?? '-'}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Email</dt>
-              <dd className="text-foreground">{user?.email ?? '—'}</dd>
+              <dd className="text-foreground">{user?.email ?? '-'}</dd>
             </div>
           </dl>
 

@@ -40,7 +40,7 @@ export default function ProfilePage() {
           <Link
             key={r.slug}
             to={`/route/${r.slug}`}
-            className="relative flex items-center gap-3 rounded-xl border border-border bg-card p-3 pr-10 transition-colors hover:border-primary/40"
+            className="relative flex items-center gap-3 rw-lift rounded-xl border border-border bg-card p-3 pr-10 hover:border-primary/40"
           >
             <SaveStar kind="route" refId={r.slug} className="right-1.5 top-1.5" />
             <ScoreRing score={scoreOf(r)} size={44} />
@@ -60,7 +60,7 @@ export default function ProfilePage() {
     <div className="rw-grain min-h-full">
       <div className="mx-auto max-w-3xl px-4 pb-16 pt-6">
         <p className="rw-eyebrow text-primary">Profile</p>
-        <h1 className="rw-display mt-1 text-3xl text-foreground sm:text-4xl">{user?.name || user?.email || 'Your profile'}</h1>
+        <h1 className="rw-display rw-title mt-1 text-3xl sm:text-4xl">{user?.name || user?.email || 'Your profile'}</h1>
 
         <div className="mt-5 flex flex-wrap gap-1.5">
           <Pill active={tab === 'routes'} onClick={() => setTab('routes')}>
@@ -95,7 +95,7 @@ export default function ProfilePage() {
                   <Link
                     key={sp.id}
                     to={`/spots?spot=${sp.id}`}
-                    className="relative flex gap-3 rounded-xl border border-border bg-card p-3 pr-10 transition-colors hover:border-primary/40"
+                    className="relative flex gap-3 rw-lift rounded-xl border border-border bg-card p-3 pr-10 hover:border-primary/40"
                   >
                     <SaveStar kind="spot" refId={sp.id} className="right-1.5 top-1.5" />
                     {sp.photoUrl ? (

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AuthOverlay, useAuthProfileReady, signOut } from 'deepspace'
-import { Bike, ChevronDown, LogOut, User } from 'lucide-react'
+import { Bike, ChevronDown, LogOut, Settings, User } from 'lucide-react'
 import { APP_NAME } from '../constants'
 import Logo from './Logo'
+import { PaletteDots } from './AppearanceSettings'
 import type { Role } from '../constants'
 import { nav } from '../nav'
 import { cn } from '../lib/utils'
@@ -108,6 +109,13 @@ export default function Navigation() {
                   <Bike aria-hidden />
                   Garage
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/settings')}>
+                  <Settings aria-hidden />
+                  Settings
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <PaletteDots />
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => signOut()}>
                   <LogOut aria-hidden />
                   Sign out

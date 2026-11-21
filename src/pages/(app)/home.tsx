@@ -109,7 +109,7 @@ export default function RideNowPage() {
             <p className="rw-eyebrow text-primary">
               {clock(now)} · {updatedMin == null ? 'Loading conditions' : `Weather updated ${updatedMin} min ago`}
             </p>
-            <h1 className="rw-display mt-1 text-3xl leading-tight text-foreground sm:text-4xl">Where should I ride?</h1>
+            <h1 className="rw-display rw-title mt-1 text-3xl leading-tight sm:text-4xl">Where should I ride?</h1>
             </div>
             <Button size="sm" onClick={() => (s.isSignedIn ? setAdding(true) : setShowAuth(true))}>
               <Plus className="size-4" aria-hidden /> Add route
@@ -224,7 +224,7 @@ function Onboarding({ onPick }: { onPick: (c: (typeof CATEGORIES)[number]) => vo
     <div className="rw-grain flex min-h-full items-center justify-center px-4 py-10">
       <div className="w-full max-w-lg">
         <p className="rw-eyebrow text-primary">Step 1 of 1</p>
-        <h1 className="rw-display mt-1 text-4xl text-foreground">What do you ride?</h1>
+        <h1 className="rw-display rw-title mt-1 text-4xl">What do you ride?</h1>
         <p className="mt-2 text-sm text-muted-foreground">Your bike type changes which roads are worth it. You can pick the exact model later.</p>
         <div className="mt-6 grid gap-2">
           {CATEGORIES.map((c) => (
@@ -232,7 +232,7 @@ function Onboarding({ onPick }: { onPick: (c: (typeof CATEGORIES)[number]) => vo
               key={c}
               type="button"
               onClick={() => onPick(c)}
-              className="group flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:border-primary"
+              className="rw-lift group flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-left hover:border-primary"
             >
               <span>
                 <span className="block font-semibold text-foreground">{CATEGORY_INFO[c].label}</span>
@@ -277,9 +277,10 @@ function TopPick({
   const w = score.weather
   return (
     <article
-      className={cn('relative rounded-2xl border bg-card p-4 shadow-[0_8px_30px_rgba(0,0,0,0.35)]', active ? 'border-primary/40' : 'border-border')}
+      className={cn('rw-lift relative overflow-hidden rounded-2xl border bg-card p-4 shadow-[0_8px_30px_rgba(0,0,0,0.35)]', active ? 'border-primary/40' : 'border-border')}
       onMouseEnter={onSelect}
     >
+      <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-primary/40 to-transparent" />
       <SaveStar kind="route" refId={route.slug} />
       <div className="flex items-start gap-3 pr-8">
         <ScoreRing score={score.score} size={68} />
@@ -332,7 +333,7 @@ function RouteRow({ score, route, query, active, muted, onSelect }: { score: Rou
       onMouseEnter={onSelect}
       onFocus={onSelect}
       className={cn(
-        'relative flex items-center gap-3 rounded-xl border bg-card p-3 pr-10 transition-colors hover:border-primary/40',
+        'rw-lift relative flex items-center gap-3 rounded-xl border bg-card p-3 pr-10 hover:border-primary/40',
         active ? 'border-primary/40' : 'border-border',
         muted && 'opacity-70',
       )}

@@ -7,7 +7,7 @@ export function ScoreRing({ score, size = 64, muted = false }: { score: number; 
   const stroke = size > 56 ? 6 : 4
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
-  const color = muted ? '#5b5a55' : score >= 75 ? '#ff8a1f' : score >= 55 ? '#e6b450' : '#8c8a83'
+  const color = muted ? '#5b5a55' : score >= 75 ? 'var(--color-primary)' : score >= 55 ? '#e6b450' : '#8c8a83'
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={`Score ${score} out of 100`}>
       <svg width={size} height={size} className="-rotate-90">

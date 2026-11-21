@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl, { type GeoJSONSource, type Map as MLMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { boundsOf } from '../../lib/geo'
+import { accentColor } from '../../lib/palette'
 import type { LngLat } from '../../lib/types'
 
 const STYLES = ['https://tiles.openfreemap.org/styles/dark', 'https://tiles.openfreemap.org/styles/positron']
@@ -57,6 +58,7 @@ export default function RideMap({ lines = [], pins = [], focus, onLineClick, onP
   const map = useRef<MLMap | null>(null)
   const markers = useRef<maplibregl.Marker[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [paletteTick, setPaletteTick] = useState(0)
   const handlers = useRef({ onLineClick, onPinClick, onMapClick, onPinMove, onPinRemove })
   handlers.current = { onLineClick, onPinClick, onMapClick, onPinMove, onPinRemove }
 
@@ -93,7 +95,7 @@ export default function RideMap({ lines = [], pins = [], focus, onLineClick, onP
         source: 'routes',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': ['case', ['==', ['get', 'active'], 1], '#ff8a1f', '#c9b79c'],
+          'line-color': ['case', ['==', ['get', 'active'], 1], accentColor(), '#c9b79c'],
           'line-opacity': ['case', ['==', ['get', 'active'], 1], 1, 0.55],
           'line-width': ['case', ['==', ['get', 'active'], 1], 5, 2.5],
         },
@@ -117,6 +119,16 @@ export default function RideMap({ lines = [], pins = [], focus, onLineClick, onP
   }, [interactive])
 
   useEffect(() => {
+    const onPalette = () => {
+      setPaletteTick((n) => n + 1)
+      const m = map.current
+      if (m && m.getLayer('routes-line')) m.setPaintProperty('routes-line', 'line-color', ['case', ['==', ['get', 'active'], 1], accentColor(), '#c9b79c'])
+    }
+    window.addEventListener('rw-palette', onPalette)
+    return () => window.removeEventListener('rw-palette', onPalette)
+  }, [])
+
+  useEffect(() => {
     const m = map.current
     if (!m || !loaded) return
     const src = m.getSource('routes') as GeoJSONSource | undefined
@@ -134,8 +146,9 @@ export default function RideMap({ lines = [], pins = [], focus, onLineClick, onP
       node.setAttribute('aria-label', p.label ?? 'Map pin')
       const size = p.tone === 'origin' ? 14 : p.tone === 'pick' ? 18 : p.tone === 'me' ? 18 : 16
       const border = p.tone === 'me' ? '3px solid #ffffff' : '2px solid #0b0c0e'
-      const halo = p.tone === 'me' ? '0 0 0 8px #2f80ff40' : `0 0 0 2px ${PIN_COLORS[p.tone]}55${p.tone === 'glow' ? ',0 0 14px #ff8a1fcc' : ''}`
-      node.style.cssText = `width:${size}px;height:${size}px;border-radius:9999px;background:${PIN_COLORS[p.tone]};border:${border};box-shadow:${halo};cursor:pointer;padding:0${p.tone === 'me' ? ';z-index:5' : ''}`
+      const color = p.tone === 'glow' ? accentColor() : PIN_COLORS[p.tone]
+      const halo = p.tone === 'me' ? '0 0 0 8px #2f80ff40' : `0 0 0 2px ${color}55${p.tone === 'glow' ? `,0 0 14px ${color}cc` : ''}`
+      node.style.cssText = `width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:${border};box-shadow:${halo};cursor:pointer;padding:0${p.tone === 'me' ? ';z-index:5' : ''}`
       node.addEventListener('click', (ev) => {
         ev.stopPropagation()
         handlers.current.onPinClick?.(p.id)
@@ -153,7 +166,7 @@ export default function RideMap({ lines = [], pins = [], focus, onLineClick, onP
       if (p.label) node.title = p.label
       return mk
     })
-  }, [pins, loaded])
+  }, [pins, loaded, paletteTick])
 
   const focusKey = focus ? JSON.stringify(focus.length > 6 ? [focus[0], focus[focus.length - 1], focus.length] : focus) : ''
   useEffect(() => {

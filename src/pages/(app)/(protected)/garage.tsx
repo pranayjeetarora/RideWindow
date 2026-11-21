@@ -40,7 +40,7 @@ export default function GaragePage() {
       <div className="mx-auto max-w-3xl space-y-6 px-4 pb-16 pt-6">
         <header>
           <p className="rw-eyebrow text-primary">Garage</p>
-          <h1 className="rw-display mt-1 text-3xl text-foreground sm:text-4xl">{current ? `${current.make} ${current.model}` : s.garage.bikeLabel ?? 'Pick your bike'}</h1>
+          <h1 className="rw-display rw-title mt-1 text-3xl sm:text-4xl">{current ? `${current.make} ${current.model}` : s.garage.bikeLabel ?? 'Pick your bike'}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {s.category ? `Ride picks are tuned for ${CATEGORY_INFO[s.category].label.toLowerCase()} bikes. ${CATEGORY_INFO[s.category].blurb}` : 'Your bike decides which roads are worth riding.'}
           </p>

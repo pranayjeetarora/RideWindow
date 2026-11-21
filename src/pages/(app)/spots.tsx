@@ -130,7 +130,7 @@ export default function SpotsPage() {
               <p className="rw-eyebrow flex items-center gap-1 text-primary">
                 <Sunset className="size-3.5" aria-hidden /> Golden hour {clock(day.goldenStart)} · sunset {clock(day.sunset)}
               </p>
-              <h1 className="rw-display mt-1 text-3xl text-foreground sm:text-4xl">Photo spots</h1>
+              <h1 className="rw-display rw-title mt-1 text-3xl sm:text-4xl">Photo spots</h1>
             </div>
             <Button size="sm" onClick={() => (isSignedIn ? setAdding(true) : setShowAuth(true))}>
               <Plus className="size-4" aria-hidden /> Add spot
@@ -252,7 +252,7 @@ function SpotCard({
     <article
       id={`spot-${sp.id}`}
       onClick={onSelect}
-      className={cn('relative flex cursor-pointer gap-3 rounded-xl border bg-card p-3 transition-colors', active ? 'border-primary/50' : 'border-border hover:border-primary/30')}
+      className={cn('rw-lift relative flex cursor-pointer gap-3 rounded-xl border bg-card p-3', active ? 'border-primary/50' : 'border-border hover:border-primary/30')}
     >
       <SaveStar kind="spot" refId={sp.id} />
       {sp.photoUrl ? (
