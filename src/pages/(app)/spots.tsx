@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AuthOverlay, useAuth, useMutations } from 'deepspace'
-import { Camera, Compass, LocateFixed, Navigation2, Plus, Sunset, Trash2 } from 'lucide-react'
+import { Camera, Compass, LocateFixed, Navigation2, Pencil, Plus, Sunset, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { SEED_SPOTS } from '../../data/seed'
 import { callAction } from '../../lib/actions'
@@ -10,6 +10,8 @@ import { rankSpots, resolveTime, SPOT_SORTS, TIME_PRESETS, type SpotSort } from 
 import { lightAt, spotVerdict, sunDay } from '../../lib/sun'
 import { clock, hhmm } from '../../lib/time'
 import { useRoutes, useSpots, type SpotRow } from '../../hooks/useRideData'
+import { useIsAdmin } from '../../hooks/useIsAdmin'
+import { startSharing, stopSharing, useLocation } from '../../hooks/useLocation'
 import { useNow, useRideSettings } from '../../hooks/useRideSettings'
 import RideMap, { type MapPin } from '../../components/ride/RideMap'
 import AddSpotDialog from '../../components/ride/AddSpotDialog'
@@ -26,6 +28,8 @@ export default function SpotsPage() {
   const s = useRideSettings()
   const { spots, loading } = useSpots()
   const { remove } = useMutations('spots')
+  const admin = useIsAdmin()
+  const [editSpot, setEditSpot] = useState<SpotRow | null>(null)
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useState<Filter>('Tonight')
   const [adding, setAdding] = useState(false)
@@ -41,31 +45,7 @@ export default function SpotsPage() {
       void callAction('warmUp')
     }
   }, [loading, spots])
-  const [sharing, setSharing] = useState(false)
-  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null)
-  const [locError, setLocError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!sharing) {
-      setMe(null)
-      return
-    }
-    if (!('geolocation' in navigator)) {
-      setLocError('Location is not available in this browser.')
-      setSharing(false)
-      return
-    }
-    setLocError(null)
-    const id = navigator.geolocation.watchPosition(
-      (pos) => setMe({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => {
-        setLocError('Could not get your location.')
-        setSharing(false)
-      },
-      { maximumAge: 30_000, timeout: 10_000 },
-    )
-    return () => navigator.geolocation.clearWatch(id)
-  }, [sharing])
+  const { sharing, pos: me, error: locError } = useLocation()
 
   const picked = SPOT_SORTS.filter((_, i) => (params.get('p') ?? '').split(',').includes(String(i))).map((o) => o.id)
   const sorts: SpotSort[] = picked.length ? picked : ['best']
@@ -172,7 +152,7 @@ export default function SpotsPage() {
             </div>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <Pill active={sharing} onClick={() => setSharing((v) => !v)}>
+            <Pill active={sharing} onClick={() => (sharing ? stopSharing() : startSharing())}>
               <LocateFixed className="mr-1 inline size-3" aria-hidden /> {sharing ? (me ? 'Sharing my location' : 'Finding you…') : 'Share my location'}
             </Pill>
             <span className="text-xs text-muted-foreground">
@@ -202,9 +182,11 @@ export default function SpotsPage() {
                 tonight={v.tonight}
                 meta={`${Math.round(milesBetween(from, sp))} mi from ${me ? 'you' : s.origin.label}${timeOn ? ` · At ${clock(timeAt)}: ${lightAt(sp.facing, sp.lat, sp.lng, timeAt).label}` : ''}`}
                 active={selected === sp.id}
-                mine={!!userId && sp.createdBy === userId && sp.source !== 'seed'}
+                mine={admin || (!!userId && sp.createdBy === userId && sp.source !== 'seed' && sp.source !== 'admin')}
+                admin={admin}
+                onEdit={() => setEditSpot(sp)}
                 onSelect={() => select(sp.id)}
-                onDelete={() => remove(sp.id)}
+                onDelete={() => (admin ? void callAction('deleteSpot', { id: sp.id }) : remove(sp.id))}
               />
             ))}
           </div>
@@ -219,7 +201,8 @@ export default function SpotsPage() {
           </div>
         </aside>
       </div>
-      {adding && <AddSpotDialog open={adding} onClose={() => setAdding(false)} start={[s.origin.lng, s.origin.lat]} />}
+      {adding && <AddSpotDialog open={adding} admin={admin} onClose={() => setAdding(false)} start={[s.origin.lng, s.origin.lat]} />}
+      {editSpot && <AddSpotDialog key={editSpot.id} open admin={admin} editing={editSpot} onClose={() => setEditSpot(null)} start={[editSpot.lng, editSpot.lat]} />}
       {showAuth && <AuthOverlay onClose={() => setShowAuth(false)} />}
     </div>
   )
@@ -234,6 +217,8 @@ function SpotCard({
   meta,
   active,
   mine,
+  admin,
+  onEdit,
   onSelect,
   onDelete,
 }: {
@@ -245,6 +230,8 @@ function SpotCard({
   meta: string
   active: boolean
   mine: boolean
+  admin: boolean
+  onEdit: () => void
   onSelect: () => void
   onDelete: () => void
 }) {
@@ -298,6 +285,18 @@ function SpotCard({
           >
             <Navigation2 className="size-3" aria-hidden /> Directions
           </a>
+          {admin && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onEdit()
+              }}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              <Pencil className="size-3" aria-hidden /> Edit
+            </button>
+          )}
           {mine && (
             <button
               type="button"

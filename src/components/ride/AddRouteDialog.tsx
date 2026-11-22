@@ -8,6 +8,7 @@ import type { LngLat, RoadUse, RouteData, Surface } from '../../lib/types'
 import RideMap, { type MapPin } from './RideMap'
 import { Pill } from './bits'
 import { formatDuration } from '../../lib/time'
+import { getHere } from '../../hooks/useLocation'
 
 const MAX_POINTS = 25
 const SURFACES: Array<{ id: Surface; label: string }> = [
@@ -280,11 +281,9 @@ export default function AddRouteDialog({ open, onClose, start, editing }: { open
   }, [waypoints])
 
   const locate = () => {
-    if (!('geolocation' in navigator)) return error('Location is not available in this browser')
-    navigator.geolocation.getCurrentPosition(
-      (pos) => setFrom({ label: 'My location', lng: pos.coords.longitude, lat: pos.coords.latitude }),
-      () => error('Could not get your location'),
-      { timeout: 8000 },
+    getHere().then(
+      (pos) => setFrom({ label: 'My location', lng: pos.lng, lat: pos.lat }),
+      (e: Error) => error(e.message),
     )
   }
 

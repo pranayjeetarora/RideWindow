@@ -2,6 +2,7 @@ import { createDeepSpaceAI } from 'deepspace/worker'
 import type { ActionHandler, ActionTools } from 'deepspace/worker'
 import { generateText } from 'ai'
 import type { Env } from '../../worker'
+import { isAdmin } from './admin'
 import { OSRM_HEADERS } from './ride-sync'
 import { detectRoads } from './road-check'
 import { regionFor } from '../lib/geo'
@@ -130,14 +131,15 @@ export const routeActions: Record<string, ActionHandler<Env>> = {
     const waypoints = readWaypoints(params.waypoints)
     if (!waypoints) return { success: false, error: `A route needs 2 to ${MAX_POINTS} points inside Texas.` }
 
+    const admin = isAdmin(env, userId)
     const slugIn = text(params.slug, 80)
     let existing: Row | null = null
     if (slugIn) {
       existing = await firstRow(tools, 'routes', { slug: slugIn })
-      if (!existing || !owns(existing, userId)) {
+      if (!existing || !(admin || owns(existing, userId))) {
         return { success: false, error: 'You can only edit routes you added.' }
       }
-    } else {
+    } else if (!admin) {
       const mine = await tools.query('routes', { where: { ownerId: userId }, limit: MAX_ROUTES_PER_USER + 1 })
       if (mine.success && mine.data.records.length >= MAX_ROUTES_PER_USER) {
         return { success: false, error: `You can add up to ${MAX_ROUTES_PER_USER} routes. Remove one first.` }
@@ -159,47 +161,56 @@ export const routeActions: Record<string, ActionHandler<Env>> = {
     const traffic = inferTraffic(lat, lng)
     const tip = text(params.tip, 280)
     const claimedSurface = SURFACES.includes(params.surface as Surface) ? (params.surface as Surface) : 'smooth'
-    const verdict = await review(env, {
-      name,
-      tip,
-      region: regionFor(lat, lng),
-      traffic,
-      facts,
-      claims: { twist: level(params.twist), scenery: level(params.scenery), surface: claimedSurface },
-    })
+    const plain = admin && existing?.data.source !== 'user'
+    const claims = { twist: level(params.twist), scenery: level(params.scenery), surface: claimedSurface }
+    const verdict = plain
+      ? null
+      : await review(env, { name, tip, region: regionFor(lat, lng), traffic, facts, claims })
 
     const slug = existing ? slugIn : `r-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
-    const data = {
+    const base = {
       slug,
       name,
       region: regionFor(lat, lng),
-      summary: `Added by a rider. ${text(params.summary, 120) || 'Reviewed by AI before ranking.'}`,
       heads: tip || 'No notes yet. Check road conditions before you go.',
       waypoints: JSON.stringify(waypoints),
       distanceMi: Math.round(facts.miles),
       rideMin: Math.max(5, Math.round(facts.minutes)),
-      twist: Number(verdict.twist.toFixed(2)),
-      scenery: Number(verdict.scenery.toFixed(2)),
-      surface: verdict.surface,
       traffic,
-      quality: verdict.quality,
-      review: verdict.note,
       shapeReady: 0,
       declared: declared.join(','),
       detected: (detected ?? []).join(','),
       roadsChecked: detected ? 1 : 0,
-      source: 'user',
-      ownerId: userId,
     }
+    const data = verdict
+      ? {
+          ...base,
+          summary: `Added by a rider. ${text(params.summary, 120) || 'Reviewed by AI before ranking.'}`,
+          twist: Number(verdict.twist.toFixed(2)),
+          scenery: Number(verdict.scenery.toFixed(2)),
+          surface: verdict.surface,
+          quality: verdict.quality,
+          review: verdict.note,
+          source: 'user',
+          ownerId: String(existing?.data.ownerId || existing?.createdBy || userId),
+        }
+      : {
+          ...base,
+          summary: text(params.summary, 120) || String(existing?.data.summary ?? ''),
+          twist: Number(claims.twist.toFixed(2)),
+          scenery: Number(claims.scenery.toFixed(2)),
+          surface: claims.surface,
+          source: 'admin',
+        }
     const saved = existing ? await tools.update('routes', existing.recordId, data) : await tools.create('routes', data)
     if (!saved.success) return { success: false, error: 'Could not save the route.' }
-    return { success: true, data: { slug, quality: verdict.quality, review: verdict.note } }
+    return { success: true, data: { slug, quality: verdict?.quality ?? null, review: verdict?.note ?? '' } }
   },
 
-  deleteRoute: async ({ params, tools, userId }) => {
+  deleteRoute: async ({ params, tools, userId, env }) => {
     const slug = text(params.slug, 80)
     const row = slug ? await firstRow(tools, 'routes', { slug }) : null
-    if (!userId || !row || !owns(row, userId)) {
+    if (!userId || !row || !(isAdmin(env, userId) || owns(row, userId))) {
       return { success: false, error: 'You can only remove routes you added.' }
     }
     await tools.remove('routes', row.recordId)

@@ -41,7 +41,7 @@ export async function ensureSeed(store: Store): Promise<{ routes: number; spots:
   for (const route of SEED_ROUTES) {
     const row = existing.get(route.slug)
     if (row) {
-      if (row.data.source !== 'user' && JSON.stringify(parseJson<LngLat[]>(row.data.waypoints, [])) !== JSON.stringify(route.waypoints)) {
+      if (!row.data.source && JSON.stringify(parseJson<LngLat[]>(row.data.waypoints, [])) !== JSON.stringify(route.waypoints)) {
         await store.update('routes', row.recordId, { waypoints: JSON.stringify(route.waypoints), shapeReady: 0, roadsChecked: 0 })
       }
       continue
@@ -58,7 +58,7 @@ export async function ensureSeed(store: Store): Promise<{ routes: number; spots:
   for (const spot of SEED_SPOTS) {
     const row = seededRows.get(spot.name)
     if (row) {
-      if (spot.photoUrl && row.data.photoUrl !== spot.photoUrl) {
+      if (spot.photoUrl && !row.data.photoUrl) {
         try {
           await store.update('spots', row.recordId, { photoUrl: spot.photoUrl, photoCredit: spot.photoCredit ?? '', photoLink: spot.photoLink ?? '' })
         } catch (err) {

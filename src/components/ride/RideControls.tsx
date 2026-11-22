@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bike, Clock, LocateFixed, MapPin } from 'lucide-react'
 import { CATEGORIES, CATEGORY_INFO, type Category } from '../../data/bikes'
@@ -8,6 +8,7 @@ import { BUDGETS, SORTS, type SortMode } from '../../lib/score'
 import { dayClock } from '../../lib/time'
 import type { Origin } from '../../lib/types'
 import { leaveTime } from '../../hooks/useRideSettings'
+import { getHere, startSharing, useLocation } from '../../hooks/useLocation'
 import { Pill } from './bits'
 
 interface Props {
@@ -35,26 +36,27 @@ const selectCls =
 export default function RideControls(p: Props) {
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState<string | null>(null)
+  const { pos } = useLocation()
+  const setHere = (h: { lat: number; lng: number }) => p.onOrigin({ id: 'here', label: 'My location', lat: Number(h.lat.toFixed(3)), lng: Number(h.lng.toFixed(3)) })
 
   const locateMe = () => {
-    if (!('geolocation' in navigator)) {
-      setLocError('Location is not available in this browser.')
-      return
-    }
     setLocating(true)
     setLocError(null)
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false)
-        p.onOrigin({ id: 'here', label: 'My location', lat: Number(pos.coords.latitude.toFixed(3)), lng: Number(pos.coords.longitude.toFixed(3)) })
-      },
-      () => {
-        setLocating(false)
-        setLocError('Could not get your location. Pick an area instead.')
-      },
-      { timeout: 8000, maximumAge: 600_000 },
-    )
+    getHere()
+      .then((h) => {
+        startSharing()
+        setHere(h)
+      })
+      .catch(() => setLocError('Could not get your location. Pick an area instead.'))
+      .finally(() => setLocating(false))
   }
+
+  useEffect(() => {
+    if (!pos || p.origin.id !== 'here') return
+    const lat = Number(pos.lat.toFixed(3))
+    const lng = Number(pos.lng.toFixed(3))
+    if (Math.abs(lat - p.origin.lat) > 0.005 || Math.abs(lng - p.origin.lng) > 0.005) setHere(pos)
+  }, [pos?.lat, pos?.lng])
 
   const leaveOptions = Array.from({ length: 25 }, (_, h) => h)
 

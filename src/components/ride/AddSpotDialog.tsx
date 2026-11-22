@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { useMutations, useR2Files } from 'deepspace'
 import { Camera, Crosshair } from 'lucide-react'
 import { Button, Input, Label, Modal, Textarea, useToast } from '@/components/ui'
+import { callAction } from '../../lib/actions'
 import { compassLabel, regionFor } from '../../lib/geo'
+import { getHere } from '../../hooks/useLocation'
+import type { SpotRow } from '../../hooks/useRideData'
 import { compressImage } from '../../lib/image'
 import { spotVerdict } from '../../lib/sun'
 import type { LngLat } from '../../lib/types'
@@ -11,14 +14,22 @@ import { cn } from '../../lib/utils'
 
 const DIRS = [0, 45, 90, 135, 180, 225, 270, 315]
 
-export default function AddSpotDialog({ open, onClose, start }: { open: boolean; onClose: () => void; start: LngLat }) {
+interface Props {
+  open: boolean
+  onClose: () => void
+  start: LngLat
+  admin?: boolean
+  editing?: SpotRow
+}
+
+export default function AddSpotDialog({ open, onClose, start, admin = false, editing }: Props) {
   const { createConfirmed, ready } = useMutations<Record<string, unknown>>('spots')
   const { upload, isUploading } = useR2Files({ scope: 'app' })
   const { success, error } = useToast()
-  const [name, setName] = useState('')
-  const [note, setNote] = useState('')
-  const [facing, setFacing] = useState(270)
-  const [pin, setPin] = useState<LngLat | null>(null)
+  const [name, setName] = useState(editing?.name ?? '')
+  const [note, setNote] = useState(editing?.note ?? '')
+  const [facing, setFacing] = useState(editing?.facing ?? 270)
+  const [pin, setPin] = useState<LngLat | null>(editing ? [editing.lng, editing.lat] : null)
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -31,7 +42,10 @@ export default function AddSpotDialog({ open, onClose, start }: { open: boolean;
   }
 
   const locate = () => {
-    navigator.geolocation?.getCurrentPosition((pos) => setPin([pos.coords.longitude, pos.coords.latitude]), () => error('Could not get your location'))
+    getHere().then(
+      (pos) => setPin([pos.lng, pos.lat]),
+      (e: Error) => error(e.message),
+    )
   }
 
   const submit = async () => {
@@ -45,17 +59,22 @@ export default function AddSpotDialog({ open, onClose, start }: { open: boolean;
         if (!res.success || !res.url) throw new Error(res.error ?? 'Photo upload failed')
         photoUrl = res.url
       }
-      await createConfirmed({
+      const fields = {
         name: name.trim().slice(0, 60),
         note: note.trim().slice(0, 280),
         lat: Number(pin[1].toFixed(5)),
         lng: Number(pin[0].toFixed(5)),
         facing,
-        region: regionFor(pin[1], pin[0]),
         ...(photoUrl ? { photoUrl } : {}),
-      })
-      success('Spot added', 'Everyone can see it now.')
-      reset()
+      }
+      if (admin) {
+        const res = await callAction('saveSpot', { id: editing?.id, ...fields })
+        if (!res.ok) throw new Error(res.error)
+      } else {
+        await createConfirmed({ ...fields, region: regionFor(pin[1], pin[0]) })
+      }
+      success(editing ? 'Spot updated' : 'Spot added', 'Everyone can see it now.')
+      if (!editing) reset()
       onClose()
     } catch (e) {
       error('Could not add spot', e instanceof Error ? e.message : undefined)
@@ -67,10 +86,10 @@ export default function AddSpotDialog({ open, onClose, start }: { open: boolean;
   const verdict = pin ? spotVerdict(facing, pin[1], pin[0], new Date()) : null
 
   return (
-    <Modal open={open} onClose={onClose} size="lg" aria-label="Add a photo spot">
+    <Modal open={open} onClose={onClose} size="lg" aria-label={editing ? 'Edit photo spot' : 'Add a photo spot'}>
       <div className="space-y-4 overflow-y-auto p-5">
         <div>
-          <h2 className="rw-display text-2xl text-foreground">Add a photo spot</h2>
+          <h2 className="rw-display text-2xl text-foreground">{editing ? 'Edit photo spot' : 'Add a photo spot'}</h2>
           <p className="text-sm text-muted-foreground">Tap the map where you parked. The direction your camera faces decides when the light is best.</p>
         </div>
         <div className="relative h-52 overflow-hidden rounded-xl border border-border">
@@ -107,7 +126,7 @@ export default function AddSpotDialog({ open, onClose, start }: { open: boolean;
         </div>
         <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground hover:border-primary">
           <Camera className="size-5" aria-hidden />
-          <span className="flex-1 truncate">{file ? file.name : 'Add a photo (optional)'}</span>
+          <span className="flex-1 truncate">{file ? file.name : editing?.photoUrl ? 'Replace the photo (optional)' : 'Add a photo (optional)'}</span>
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
         {verdict && (
@@ -119,8 +138,8 @@ export default function AddSpotDialog({ open, onClose, start }: { open: boolean;
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={submit} disabled={!ready || !pin || !name.trim()} loading={busy || isUploading}>
-            Add spot
+          <Button onClick={submit} disabled={(!admin && !ready) || !pin || !name.trim()} loading={busy || isUploading}>
+            {editing ? 'Save spot' : 'Add spot'}
           </Button>
         </div>
       </div>

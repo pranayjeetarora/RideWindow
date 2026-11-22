@@ -12,6 +12,7 @@ import { callAction } from '../../../lib/actions'
 import AddRouteDialog from '../../../components/ride/AddRouteDialog'
 import SaveStar from '../../../components/ride/SaveStar'
 import { useAvoidPaths } from '../../../hooks/useAvoidPaths'
+import { useIsAdmin } from '../../../hooks/useIsAdmin'
 import { isMine, useRoutes, useSpots } from '../../../hooks/useRideData'
 import { leaveTime, useNow, useRideSettings } from '../../../hooks/useRideSettings'
 import RideMap from '../../../components/ride/RideMap'
@@ -24,6 +25,7 @@ export default function RouteDetailPage() {
   const now = useNow()
   const s = useRideSettings()
   const { userId } = useAuth()
+  const admin = useIsAdmin()
   const [editing, setEditing] = useState(false)
   const navigate = useNavigate()
   const { routes, conditions, shapes, loading } = useRoutes()
@@ -103,10 +105,10 @@ export default function RouteDetailPage() {
                 </span>
               </div>
             )}
-            {isMine(route, userId) && (
+            {(isMine(route, userId) || admin) && (
               <div className="mt-2 flex gap-3">
                 <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                  <Pencil className="size-3" aria-hidden /> Edit my route
+                  <Pencil className="size-3" aria-hidden /> {isMine(route, userId) ? 'Edit my route' : 'Edit route'}
                 </button>
                 <button
                   type="button"
@@ -116,7 +118,7 @@ export default function RouteDetailPage() {
                   }}
                   className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-rose-300"
                 >
-                  <Trash2 className="size-3" aria-hidden /> Remove my route
+                  <Trash2 className="size-3" aria-hidden /> {isMine(route, userId) ? 'Remove my route' : 'Remove route'}
                 </button>
               </div>
             )}

@@ -7,6 +7,7 @@ import { toConditions, toRoute } from '../lib/records'
 import { scoreRoute, weatherLabel } from '../lib/score'
 import { clock, formatDuration, hourBucket } from '../lib/time'
 import { TRAFFIC_LABEL } from '../lib/traffic'
+import { adminActions } from '../server/admin-actions'
 import { reviewPending, routeActions } from '../server/route-review'
 import { checkRoads, cronStore, ensureSeed, refreshConditions, snapShapes } from '../server/ride-sync'
 
@@ -24,6 +25,7 @@ function num(value: unknown, min: number, max: number): number | null {
 
 export const actions: Record<string, ActionHandler<Env>> = {
   ...routeActions,
+  ...adminActions,
 
   warmUp: async ({ env, tools }) => {
     const store = cronStore(buildCronContext(env, env.OWNER_USER_ID, `app:${env.DEEPSPACE_APP_ID}`))
