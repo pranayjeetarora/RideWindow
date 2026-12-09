@@ -691,6 +691,13 @@ const SPOT_LIST: SpotData[] = [
   { name: 'Kemah Boardwalk', note: 'Boardwalk on the west shore of Galveston Bay. Sunrise light comes straight off the water.', lat: 29.547, lng: -95.0179, facing: 90, region: 'Houston' },
   { name: 'Eleanor Tinsley Park, Houston', note: 'The classic Houston skyline from the lawn along Buffalo Bayou. The evening sun is behind you.', lat: 29.7612, lng: -95.3782, facing: 90, region: 'Houston' },
   { name: 'Lake Conroe Dam', note: 'Dam overlook on the south end with the lake stretching north. Calm water and pines.', lat: 30.353, lng: -95.5794, facing: 0, region: 'Houston' },
+  { name: 'Trammell Crow Park', note: 'Floodway park far enough out to fit every downtown icon in one frame, Reunion Tower included. Evening sun lands on the towers.', lat: 32.7874, lng: -96.827, facing: 120, region: 'DFW' },
+  { name: 'N Edgefield Ave Bridge', note: 'West Dallas bridge with a clear, unobstructed skyline view. Best at sunset and blue hour.', lat: 32.766, lng: -96.846, facing: 70, region: 'DFW' },
+  { name: 'Ronald Kirk Pedestrian Bridge', note: 'Park at the Trinity Groves end. Wide view of the Margaret Hunt Hill Bridge arch with downtown behind it.', lat: 32.779, lng: -96.816, facing: 110, region: 'DFW' },
+  { name: 'Canada Drive, West Dallas', note: 'Long lens shot of Reunion Tower framed through the Margaret Hunt Hill Bridge cables.', lat: 32.788, lng: -96.833, facing: 120, region: 'DFW' },
+  { name: 'Reunion Tower Plaza', note: 'Shoot the bike under the lit ball after dark. Arrive at sunset and stay into blue hour.', lat: 32.7755, lng: -96.8088, facing: 45, region: 'DFW' },
+  { name: 'Bishop Arts District Murals', note: 'Colorful murals on the brick walls around Bishop Ave and 7th St. Go early on a weekday for open curb space.', lat: 32.7489, lng: -96.8282, facing: 90, region: 'DFW' },
+  { name: 'Deep Ellum Murals, Elm St', note: 'Street art covers the walls along Elm and Main. Gritty backdrop that suits a naked or cafe bike.', lat: 32.7843, lng: -96.7837, facing: 270, region: 'DFW' },
   { name: 'Tower of the Americas, Hemisfair', note: 'Shoot the tower from the Hemisfair lawn with the sun behind you in the evening.', lat: 29.4191, lng: -98.4836, facing: 60, region: 'Hill Country' },
 ]
 
