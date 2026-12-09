@@ -140,4 +140,39 @@ export const SPOT_PHOTOS: Record<string, SpotPhoto> = {
     photoCredit: 'Photo: Michael Barera, CC BY-SA 4.0, 2018, via Wikimedia Commons',
     photoLink: 'https://commons.wikimedia.org/wiki/File:San_Antonio_May_2018_8_(Tower_of_the_Americas).jpg',
   },
+  'Trammell Crow Park': {
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Dallas_Texas_skyline_overlooking_Trammell_Crow_Park.png/960px-Dallas_Texas_skyline_overlooking_Trammell_Crow_Park.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    photoCredit: 'Photo: IcedCowboyCoffee, CC0, 2024, via Wikimedia Commons',
+    photoLink: 'https://commons.wikimedia.org/wiki/File:Dallas_Texas_skyline_overlooking_Trammell_Crow_Park.png',
+  },
+  'N Edgefield Ave Bridge': {
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/A_portion_of_the_Downtown_Dallas_skyline_as_seen_from_the_Trinity_River_Greenbelt_Park_at_sunset.jpg/960px-A_portion_of_the_Downtown_Dallas_skyline_as_seen_from_the_Trinity_River_Greenbelt_Park_at_sunset.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    photoCredit: 'Photo: Cordphaeton, CC BY-SA 3.0, 2011, via Wikimedia Commons',
+    photoLink: 'https://commons.wikimedia.org/wiki/File:A_portion_of_the_Downtown_Dallas_skyline_as_seen_from_the_Trinity_River_Greenbelt_Park_at_sunset.jpg',
+  },
+  'Ronald Kirk Pedestrian Bridge': {
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/6c/Ronald_Kirk_Bridge_in_2024.jpg',
+    photoCredit: 'Photo: FeaturingDallas, CC BY 4.0, 2024, via Wikimedia Commons',
+    photoLink: 'https://commons.wikimedia.org/wiki/File:Ronald_Kirk_Bridge_in_2024.jpg',
+  },
+  'Canada Drive, West Dallas': {
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Reunion_tower_%26_margaret_hunt_hill_bridge_-_st._patrick%27s_day_%286844476840%29.jpg/960px-Reunion_tower_%26_margaret_hunt_hill_bridge_-_st._patrick%27s_day_%286844476840%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    photoCredit: 'Photo: adrian valenzuela, CC BY 2.0, 2012, via Wikimedia Commons',
+    photoLink: 'https://commons.wikimedia.org/wiki/File:Reunion_tower_%26_margaret_hunt_hill_bridge_-_st._patrick%27s_day_(6844476840).jpg',
+  },
+  'Reunion Tower Plaza': {
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Reunion_Tower_and_the_moon_-_Dallas%2C_Texas.jpg/960px-Reunion_Tower_and_the_moon_-_Dallas%2C_Texas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    photoCredit: 'Photo: Shiva Shenoy, CC BY 4.0, 2025, via Wikimedia Commons',
+    photoLink: 'https://commons.wikimedia.org/wiki/File:Reunion_Tower_and_the_moon_-_Dallas,_Texas.jpg',
+  },
+  'Bishop Arts District Murals': {
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Bishop_Arts_District_September_2016_2_%28Bishop_Avenue%29.jpg/960px-Bishop_Arts_District_September_2016_2_%28Bishop_Avenue%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    photoCredit: 'Photo: Michael Barera, CC BY-SA 4.0, 2016, via Wikimedia Commons',
+    photoLink: 'https://commons.wikimedia.org/wiki/File:Bishop_Arts_District_September_2016_2_(Bishop_Avenue).jpg',
+  },
+  'Deep Ellum Murals, Elm St': {
+    photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Deep_Ellum_-_29.jpg/960px-Deep_Ellum_-_29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    photoCredit: 'Photo: Brittygriffy, CC BY-SA 4.0, 2015, via Wikimedia Commons',
+    photoLink: 'https://commons.wikimedia.org/wiki/File:Deep_Ellum_-_29.jpg',
+  },
 }
