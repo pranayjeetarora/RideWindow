@@ -15,8 +15,9 @@ describe('decodePolyline6', () => {
 describe('googleMapsUrl avoid', () => {
   const wp: Array<[number, number]> = [[-97, 32], [-97.2, 32.2], [-97.4, 32.4]]
   it('adds avoid only when asked', () => {
-    expect(googleMapsUrl(null, wp)).not.toContain('avoid')
-    expect(decodeURIComponent(googleMapsUrl(null, wp, ['highways', 'tolls']))).toContain('avoid=highways|tolls')
+    expect(googleMapsUrl(wp)).not.toContain('avoid')
+    expect(googleMapsUrl(wp)).not.toContain('origin=')
+    expect(decodeURIComponent(googleMapsUrl(wp, ['highways', 'tolls']))).toContain('avoid=highways|tolls')
   })
 })
 

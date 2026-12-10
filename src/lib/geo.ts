@@ -31,7 +31,8 @@ export const AVOIDS: Array<{ id: Avoid; key: string; label: string }> = [
   { id: 'ferries', key: 'f', label: 'Ferries' },
 ]
 
-export function googleMapsUrl(from: { lat: number; lng: number } | null, waypoints: LngLat[], avoid: Avoid[] = []): string {
+// No origin: Google Maps starts from the rider's own location, never a saved or default one.
+export function googleMapsUrl(waypoints: LngLat[], avoid: Avoid[] = []): string {
   const fmt = ([lng, lat]: LngLat) => `${lat.toFixed(5)},${lng.toFixed(5)}`
   const first = waypoints[0]
   const last = waypoints[waypoints.length - 1]
@@ -40,15 +41,8 @@ export function googleMapsUrl(from: { lat: number; lng: number } | null, waypoin
   const vias = middle.filter((_, i) => i % step === 0).slice(0, 8)
   const params = new URLSearchParams({ api: '1', travelmode: 'driving' })
   if (avoid.length) params.set('avoid', avoid.join('|'))
-  if (from) {
-    params.set('origin', `${from.lat.toFixed(5)},${from.lng.toFixed(5)}`)
-    params.set('destination', fmt(last))
-    params.set('waypoints', [fmt(first), ...vias.map(fmt)].join('|'))
-  } else {
-    params.set('origin', fmt(first))
-    params.set('destination', fmt(last))
-    if (vias.length) params.set('waypoints', vias.map(fmt).join('|'))
-  }
+  params.set('destination', fmt(last))
+  params.set('waypoints', [first, ...vias].map(fmt).join('|'))
   return `https://www.google.com/maps/dir/?${params.toString()}`
 }
 

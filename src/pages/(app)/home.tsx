@@ -164,7 +164,6 @@ export default function RideNowPage() {
               score={top}
               route={bySlug.get(top.slug)!}
               query={s.query}
-              origin={s.origin}
               avoid={s.avoid}
               heading={pinnedLead ? 'Selected route' : s.sorts.length > 1 ? 'Best match right now' : SORTS.find((o) => o.id === s.sorts[0])!.pick}
               active={activeSlug === top.slug}
@@ -257,7 +256,6 @@ function TopPick({
   score,
   route,
   query,
-  origin,
   avoid,
   heading,
   active,
@@ -268,7 +266,6 @@ function TopPick({
   score: RouteScore
   route: RouteData
   query: string
-  origin: { lat: number; lng: number }
   avoid: Avoid[]
   active: boolean
   onSelect: () => void
@@ -303,7 +300,7 @@ function TopPick({
       <div className="mt-3">{explain}</div>
       <div className="mt-4 flex gap-2">
         <a
-          href={googleMapsUrl(origin, route.waypoints, avoid)}
+          href={googleMapsUrl(route.waypoints, avoid)}
           target="_blank"
           rel="noreferrer"
           className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90"
